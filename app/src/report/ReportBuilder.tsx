@@ -25,6 +25,8 @@ import { buildReportData, sectionContext } from './reportData';
 import { buildReportUrl, LIMITS } from './reportShare';
 import { loadAdvisorProfile, saveAdvisorProfile } from './advisorProfile';
 import { ReportDocument } from './ReportDocument';
+import { RateWarning } from '../components/RateWarning';
+import type { LiveRates } from '../lib/useLiveRates';
 import './report.css';
 
 const GROUPS: readonly SectionGroup[] = ['Overview', 'Analysis', 'Details', 'Closing'];
@@ -40,11 +42,13 @@ const PAGE_W = 816; // 8.5in at 96dpi
 export function ReportBuilder({
   inp,
   result,
+  rates,
   targetAge,
   onClose,
 }: {
   inp: SimulationInputs;
   result: SimulationResult;
+  rates: LiveRates;
   /** The advisor's target-age marker at the moment the builder opened. */
   targetAge?: number;
   onClose: () => void;
@@ -131,6 +135,7 @@ export function ReportBuilder({
           </button>
         </div>
       </div>
+      <RateWarning inp={inp} rates={rates} presenting />
       {lastLink && (
         <div className="rp-linkbar">
           <span className="rp-linkbar-label">Client link · {lastLink.length} characters</span>

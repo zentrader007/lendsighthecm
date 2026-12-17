@@ -318,6 +318,9 @@ header h1 { font-size: 30px; margin: 0; color: var(--navy); letter-spacing: -0.0
 }
 .warning-banner strong { color: var(--coral); font-variant-numeric: tabular-nums; }
 
+.rate-warning { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.rate-warning button { flex: none; }
+
 .chart-loading { padding: 40px; text-align: center; color: var(--muted); font-size: 14px; }
 
 .sc-input {

@@ -1,17 +1,17 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import type { SimulationInputs } from '../engine';
 import { defaultInputs } from '../engine/defaults';
 import { runSequenceAnalysis } from '../engine/sequence';
 import { runMortgageComparison } from '../engine/comparison';
 import { runAvailableSpending } from '../engine/spending';
 import { runInTheMoney } from '../engine/inTheMoney';
-import { fetchLiveCMT } from '../lib/cmt';
 import { buildLevelDraws } from '../lib/drawPlan';
 import { buildAppreciationTrend, buildTrendSeries } from '../lib/appreciationTrend';
 import { buildIntakeEmailUrl } from '../lib/intakeEmail';
 import { loadAdvisorProfile } from '../report/advisorProfile';
 import { NumberField, SelectField, ToggleField } from '../components/Field';
 import { InfoTip } from '../components/InfoTip';
+import { RateWarning } from '../components/RateWarning';
 import { ProjectionTableEditable } from '../components/ProjectionTableEditable';
 import { Disclaimer } from '../components/Disclaimer';
 import { usd, pct } from '../format';
@@ -63,6 +63,7 @@ export function RedesignAdvisor({
   inp,
   setInp,
   result,
+  rates: live,
   openPresentation,
 }: AdvisorProps) {
   const [stage, setStage] = useState<StageView>('loc');
@@ -83,30 +84,10 @@ export function RedesignAdvisor({
   // switches the scenario to Custom.
   const [rateTrend, setRateTrend] = useState<ApprTrendLabel>('Rising');
   const [rateStep, setRateStep] = useState(0.0025);
-  const [live, setLive] = useState<{ status: 'idle' | 'loading' | 'ok' | 'error'; asOf?: string }>({
-    status: 'idle',
-  });
+  const refreshLive = live.refresh;
 
   const set = <K extends keyof SimulationInputs>(k: K, v: SimulationInputs[K]) =>
     setInp((p) => ({ ...p, [k]: v }));
-
-  // Pull live 10yr & 1yr CMT from the /api/cmt proxy and fill the rate fields
-  // (still editable). Falls back silently to the manual values on any error.
-  const refreshLive = useCallback(async () => {
-    setLive((s) => ({ ...s, status: 'loading' }));
-    try {
-      const data = await fetchLiveCMT();
-      setInp((p) => ({
-        ...p,
-        cmt10yr: data.cmt10yr,
-        cmt1yr: data.cmt1yr,
-        futureCMT10yr: data.cmt10yr,
-      }));
-      setLive({ status: 'ok', asOf: data.asOf });
-    } catch {
-      setLive({ status: 'error' });
-    }
-  }, [setInp]);
 
   // Fresh visits pull live rates on load; a shared ?d= scenario keeps the exact
   // numbers it was built with (Refresh still works if the advisor wants live).
@@ -334,7 +315,13 @@ export function RedesignAdvisor({
       <header>
         <h1>LendsightAI HECM Simulator</h1>
         <div className="header-actions">
-          <button className="view-toggle" onClick={() => setInp(defaultInputs)}>
+          <button
+            className="view-toggle"
+            onClick={() => {
+              setInp(defaultInputs);
+              refreshLive(); // the defaults carry built-in rates
+            }}
+          >
             Reset
           </button>
           <button
@@ -351,6 +338,8 @@ export function RedesignAdvisor({
           </button>
         </div>
       </header>
+
+      <RateWarning inp={inp} rates={live} />
 
       <div className="scenario-bar">
         <span className="scenario-label">Scenario</span>

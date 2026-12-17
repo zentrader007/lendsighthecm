@@ -6,6 +6,7 @@ import type {
   SimulationInputs,
   SimulationResult,
 } from '../engine';
+import type { LiveRates } from '../lib/useLiveRates';
 
 export const RATE_MODES: readonly RateSourceMode[] = ['Assumed', 'Historical'];
 
@@ -24,6 +25,7 @@ export interface AdvisorProps {
   inp: SimulationInputs;
   setInp: Dispatch<SetStateAction<SimulationInputs>>;
   result: SimulationResult;
+  rates: LiveRates;
   /** Open the Client Presentation builder for the current scenario, carrying
    *  the advisor's target-age marker (if one is set) into the report. */
   openPresentation: (targetAge?: number) => void;

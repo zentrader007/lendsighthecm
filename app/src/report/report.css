@@ -322,6 +322,7 @@
   background: #fff;
   border-bottom: 1px solid var(--border);
 }
+.rp-builder .rate-warning { margin: 12px 24px; background: #fcf1ee; }
 .rp-builder-top h2 { font-size: 19px; font-weight: 900; margin: 0; letter-spacing: -0.015em; }
 .rp-builder-pages { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
 .rp-builder-actions { margin-left: auto; display: flex; gap: 8px; }
@@ -464,7 +465,7 @@
   body.rp-print { background: #fff !important; }
   body.rp-print-builder #root { display: none !important; }
   .rp-builder { position: static; background: none; display: block; }
-  .rp-builder-top, .rp-builder-rail, .rp-viewbar { display: none !important; }
+  .rp-builder-top, .rp-builder .rate-warning, .rp-builder-rail, .rp-viewbar { display: none !important; }
   .rp-builder-main { display: block; }
   .rp-preview { overflow: visible; padding: 0; }
   .rp-preview-inner { height: auto !important; }

@@ -3,6 +3,7 @@ import { runSimulation } from './engine';
 import type { SimulationInputs } from './engine';
 import { defaultInputs } from './engine/defaults';
 import { readSharedState, resolveSharedState, type SharedState } from './report/reportShare';
+import { useLiveRates } from './lib/useLiveRates';
 import { RedesignAdvisor } from './views/RedesignAdvisor';
 import './App.css';
 
@@ -21,6 +22,8 @@ const initialShared = readSharedState();
 export default function App() {
   const [shared, setShared] = useState<SharedState>(initialShared);
   const [inp, setInp] = useState<SimulationInputs>(initialShared.inputs ?? defaultInputs);
+  // Only the advisor view starts a fetch: a client link must keep its own rates.
+  const rates = useLiveRates(setInp);
   // null = closed; otherwise the target age (if any) the advisor had marked
   // when they opened the builder, so the report starts with the same marker.
   const [presentation, setPresentation] = useState<{ targetAge?: number } | null>(null);
@@ -72,6 +75,7 @@ export default function App() {
         inp={inp}
         setInp={setInp}
         result={result}
+        rates={rates}
         openPresentation={(targetAge) => setPresentation({ targetAge })}
       />
       {presentation && (
@@ -79,6 +83,7 @@ export default function App() {
           <ReportBuilder
             inp={inp}
             result={result}
+            rates={rates}
             targetAge={presentation.targetAge}
             onClose={() => setPresentation(null)}
           />
