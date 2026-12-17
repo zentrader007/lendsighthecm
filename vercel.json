@@ -4,6 +4,6 @@
   "buildCommand": "npm run build --prefix app",
   "outputDirectory": "app/dist",
   "functions": {
-    "api/cmt.js": { "maxDuration": 15 }
+    "api/cmt.js": { "maxDuration": 30 }
   }
 }
